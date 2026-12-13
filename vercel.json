@@ -1,0 +1,5 @@
+{
+  "installCommand": "unzip -o NEWMOD_web_completa.zip && cd newmod-web && npm install",
+  "buildCommand": "cd newmod-web && npm run build",
+  "outputDirectory": "newmod-web/dist"
+}
