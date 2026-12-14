@@ -29,3 +29,12 @@ new2 = """{tab==='recommendations'&&<div className="admin-panel-card"><h3>Produc
 if old1 not in s or old2 not in s: raise SystemExit('admin section anchor missing')
 p.write_text(s.replace(old1,new1).replace(old2,new2))
 PY
+python3 - <<'PY'
+from pathlib import Path
+p=Path('newmod-web/src/AdminPanel.tsx')
+s=p.read_text()
+old = "events?: any[] }"
+new = "events?: any[]; customers?: any[]; recommendations?: any[] }"
+if old not in s: raise SystemExit('payload type anchor missing')
+p.write_text(s.replace(old,new,1))
+PY
