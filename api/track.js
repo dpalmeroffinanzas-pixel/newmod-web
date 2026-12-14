@@ -1,4 +1,4 @@
-const { neon } = require('@neondatabase/serverless')
+const { neon } = require('../newmod-web/node_modules/@neondatabase/serverless')
 module.exports = async (req,res) => {
   res.setHeader('Cache-Control','no-store')
   res.setHeader('Content-Type','application/json; charset=utf-8')

@@ -1,5 +1,5 @@
-const { neon } = require('@neondatabase/serverless')
-const { valid, send, sameOrigin } = require('../../lib/admin-auth')
+const { neon } = require('../../newmod-web/node_modules/@neondatabase/serverless')
+const { valid, send, sameOrigin } = require('./_auth')
 const db = () => {
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL no configurada')
   return neon(process.env.DATABASE_URL)
