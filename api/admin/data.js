@@ -16,7 +16,9 @@ module.exports = async (req, res) => {
         sql`SELECT session_id,current_path,referrer,country_code,started_at,last_seen_at FROM visitor_sessions WHERE last_seen_at > now() - interval '24 hours' ORDER BY last_seen_at DESC LIMIT 100`,
         sql`SELECT c.id,c.session_id,c.status,c.last_activity_at,count(ci.id)::int AS items,coalesce(sum(ci.quantity*ci.unit_price_cents),0)::bigint AS total_cents FROM carts c LEFT JOIN cart_items ci ON ci.cart_id=c.id GROUP BY c.id ORDER BY c.last_activity_at DESC LIMIT 100`,
         sql`SELECT id,order_number,status,currency,total_cents,created_at FROM orders ORDER BY created_at DESC LIMIT 100`,
-        sql`SELECT event_name,count(*)::int AS total FROM analytics_events WHERE created_at > now()-interval '7 days' GROUP BY event_name ORDER BY total DESC LIMIT 12`,\n        sql`SELECT id,email,full_name,phone,created_at FROM customers ORDER BY created_at DESC LIMIT 100`,\n        sql`SELECT p.slug,p.name,count(*)::int AS add_to_carts FROM analytics_events e JOIN products p ON p.slug=e.metadata->>'slug' WHERE e.event_name='add_to_cart' AND e.created_at>now()-interval '30 days' GROUP BY p.id ORDER BY add_to_carts DESC LIMIT 10`
+        sql`SELECT event_name,count(*)::int AS total FROM analytics_events WHERE created_at > now()-interval '7 days' GROUP BY event_name ORDER BY total DESC LIMIT 12`,
+        sql`SELECT id,email,full_name,phone,created_at FROM customers ORDER BY created_at DESC LIMIT 100`,
+        sql`SELECT p.slug,p.name,count(*)::int AS add_to_carts FROM analytics_events e JOIN products p ON p.slug=e.metadata->>'slug' WHERE e.event_name='add_to_cart' AND e.created_at>now()-interval '30 days' GROUP BY p.id ORDER BY add_to_carts DESC LIMIT 10`
       ])
       return send(res, 200, { overview: overview[0], products, reviews, visitors, carts, orders, events, customers, recommendations })
     } catch (e) { return send(res, 500, { error: 'No se pudieron cargar los datos.', detail: process.env.NODE_ENV === 'development' ? e.message : undefined }) }
