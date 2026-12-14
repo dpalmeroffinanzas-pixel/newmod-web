@@ -1,5 +1,9 @@
 {
-  "installCommand": "unzip -o NEWMOD_web_completa.zip && cd newmod-web && npm install",
+  "installCommand": "tar -xzf CASTELIER_source.tar.gz && cd newmod-web && npm install",
   "buildCommand": "cd newmod-web && npm run build",
-  "outputDirectory": "newmod-web/dist"
+  "outputDirectory": "newmod-web/dist",
+  "rewrites": [
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/:path*", "destination": "/index.html" }
+  ]
 }
