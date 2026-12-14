@@ -1,5 +1,5 @@
 const crypto = require('node:crypto')
-const { HOURS, secret, sign, setCookie, sameOrigin, send } = require('./_auth')
+const { HOURS, secret, sign, setCookie, sameOrigin, send } = require('../../lib/admin-auth')
 const attempts = new Map()
 module.exports = (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { authenticated: false, error: 'Método no permitido.' })
