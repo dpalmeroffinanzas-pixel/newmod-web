@@ -34,7 +34,7 @@ module.exports = async (req, res) => {
       const price = Math.round(Number(b.price) * 100)
       if (!name || !/^[a-z0-9-]{2,90}$/.test(slug) || !Number.isInteger(price) || price < 0) return send(res,400,{error:'Revisa nombre, slug y precio.'})
       const rows = await sql`INSERT INTO products(slug,name,description,category,status,featured,image_url) VALUES(${slug},${name},${String(b.description||'')},${String(b.category||'Apparel')},${b.status==='active'?'active':'draft'},${!!b.featured},${String(b.image_url||'')}) ON CONFLICT(slug) DO UPDATE SET name=EXCLUDED.name,description=EXCLUDED.description,category=EXCLUDED.category,status=EXCLUDED.status,featured=EXCLUDED.featured,image_url=EXCLUDED.image_url,updated_at=now() RETURNING id,slug,name`
-      for (const size of ['S','M','L','XL']) await sql`INSERT INTO product_variants(product_id,sku,size,price_cents,stock_quantity) VALUES(${rows[0].id},${slug.toUpperCase().replace(/[^A-Z0-9]/g,'')+'-'+size},${size},${price},0) ON CONFLICT(product_id,size,color) DO UPDATE SET price_cents=EXCLUDED.price_cents`
+      for (const size of ['XS','S','M','L','XL','XXL']) await sql`INSERT INTO product_variants(product_id,sku,size,price_cents,stock_quantity) VALUES(${rows[0].id},${slug.toUpperCase().replace(/[^A-Z0-9]/g,'')+'-'+size},${size},${price},0) ON CONFLICT(product_id,size,color) DO UPDATE SET price_cents=EXCLUDED.price_cents`
       return send(res,200,{ok:true,product:rows[0]})
     }
     if (b.action === 'inventory') {
