@@ -1,5 +1,5 @@
 {
-  "installCommand": "tar -xzf CASTELIER_source.tar.gz && sed -i 's/forma propia de vivir el golf/una forma propia de vivir cada día/g' newmod-web/index.html && sed -i 's/The Art of the Game/The Art of Everyday/g' newmod-web/index.html && sed -i 's/heritage golf, quiet luxury/modern lifestyle, quiet luxury/g' newmod-web/src/styles.css && cd newmod-web && npm install",
+  "installCommand": "npm install && tar -xzf CASTELIER_source.tar.gz && sh post-extract.sh && cd newmod-web && npm install",
   "buildCommand": "cd newmod-web && npm run build",
   "outputDirectory": "newmod-web/dist",
   "rewrites": [
