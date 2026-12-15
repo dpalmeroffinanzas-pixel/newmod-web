@@ -195,3 +195,41 @@ new_asset = root / 'public' / 'castey-bandama.svg'
 if old_asset.exists():
     old_asset.rename(new_asset)
 PY
+
+
+# Responsive premium storefront polish. Keep the existing Bandama/cart hero artwork untouched.
+cat >> newmod-web/src/styles.css <<'CASTEY_POLISH'
+:root{--castey-ink:#171b17;--castey-forest:#24372c;--castey-cream:#f6f3ec;--castey-sand:#e8e1d4;--castey-line:rgba(31,39,32,.13);--castey-ease:cubic-bezier(.22,.61,.36,1)}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img{height:auto}
+button,a,[role=button]{-webkit-tap-highlight-color:transparent}
+:where(button,a,[role=button],input,select,textarea):focus-visible{outline:2px solid #8a9b79;outline-offset:3px}
+:where(button,.button,[class*="button"],[class*="btn"],a[class*="cta"]){transition:background-color .25s var(--castey-ease),color .25s var(--castey-ease),border-color .25s var(--castey-ease),transform .25s var(--castey-ease),box-shadow .25s var(--castey-ease)}
+@media(hover:hover) and (pointer:fine){:where(button,.button,[class*="button"],[class*="btn"],a[class*="cta"]):hover{transform:translateY(-2px)}}
+:where(article,[class*="product-card"],[class*="ProductCard"],[data-product]) img{transition:transform .65s var(--castey-ease),filter .45s var(--castey-ease)}
+@media(hover:hover) and (pointer:fine){:where(article,[class*="product-card"],[class*="ProductCard"],[data-product]):hover img{transform:scale(1.035)}}
+:where(article,[class*="product-card"],[class*="ProductCard"],[data-product]){min-width:0}
+:where(input,select,textarea){max-width:100%;border-radius:2px}
+::selection{background:#dce2d5;color:#18251d}
+hr{border:0;border-top:1px solid var(--castey-line)}
+:where(main section):not(.golf-hero){scroll-margin-top:90px}
+:where(footer){background-color:#19251e;color:#f6f3ec}
+:where(footer a){text-underline-offset:4px}
+@media(min-width:641px) and (max-width:1024px){:where(main){overflow-x:clip}:where(.container,.content,.section-inner,[class*="container"]){max-width:100%;padding-left:clamp(22px,4vw,44px);padding-right:clamp(22px,4vw,44px)}}
+@media(max-width:640px){
+ html{scroll-padding-top:72px}body{overflow-x:hidden}
+ :where(button,.button,[class*="button"],[class*="btn"],a[role="button"]){min-height:44px}
+ :where(input,select,textarea){font-size:16px!important}
+ :where(main){width:100%;overflow-x:clip}
+ :where(.container,.content,.section-inner,[class*="container"]){max-width:100%;padding-left:18px;padding-right:18px}
+ :where(.grid,[class*="product-grid"],[class*="products-grid"]){column-gap:10px;row-gap:22px}
+ :where(article,[class*="product-card"],[class*="ProductCard"]){min-width:0}
+ :where(article,[class*="product-card"],[class*="ProductCard"]) img{object-fit:cover}
+ :where(h1){line-height:1.04;letter-spacing:-.035em}:where(h2){line-height:1.12;letter-spacing:-.025em}
+ :where(p){line-height:1.65}
+ :where(footer){padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+@media(hover:none){:where(article,[class*="product-card"],[class*="ProductCard"],[data-product]):active img{transform:scale(1.015)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+CASTEY_POLISH
