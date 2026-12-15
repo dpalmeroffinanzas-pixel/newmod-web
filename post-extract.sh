@@ -290,3 +290,33 @@ public.mkdir(parents=True, exist_ok=True)
 (public / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: "+canonical+"sitemap.xml\n", encoding="utf-8")
 (public / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+canonical+'</loc></url></urlset>\n', encoding="utf-8")
 PYSEO
+
+# CASTEYEN_CLUB_GLOBAL_REBRAND
+# Run after all source and SEO patches so the final storefront identity is consistent.
+python3 - <<'PYCASTEYEN'
+from pathlib import Path
+root = Path("newmod-web")
+replacements = [
+    ("CASTEY CLUB", "CASTEYEN CLUB"),
+    ("CASTEY", "CASTEYEN"),
+    ("Castey Club", "Casteyen Club"),
+    ("Castey", "Casteyen"),
+    ("CASTELIER CLUB", "CASTEYEN CLUB"),
+    ("CASTELIER", "CASTEYEN"),
+    ("Castelier Club", "Casteyen Club"),
+    ("Castelier", "Casteyen"),
+]
+extensions = {".html", ".htm", ".tsx", ".ts", ".jsx", ".js", ".css", ".svg", ".json", ".md", ".txt", ".xml"}
+for path in root.rglob("*"):
+    if not path.is_file() or path.suffix.lower() not in extensions:
+        continue
+    try:
+        content = path.read_text(encoding="utf-8")
+    except (UnicodeDecodeError, OSError):
+        continue
+    updated = content
+    for old, new in replacements:
+        updated = updated.replace(old, new)
+    if updated != content:
+        path.write_text(updated, encoding="utf-8")
+PYCASTEYEN
