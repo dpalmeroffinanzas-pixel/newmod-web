@@ -241,3 +241,52 @@ cat >> newmod-web/src/styles.css <<'CASTEY_SPAIN_FLAG'
 footer::before{content:"";display:block;width:21px;height:13px;margin:0 0 16px 0;border-radius:1px;background:linear-gradient(to bottom,#aa151b 0 25%,#f1bf00 25% 75%,#aa151b 75% 100%);opacity:.88}
 @media(max-width:640px){.golf-hero-caption span:last-child{gap:7px}.golf-hero-caption span:last-child::before{width:16px;height:10px;flex-basis:16px}footer::before{width:18px;height:12px}}
 CASTEY_SPAIN_FLAG
+
+# CASTEY_SEO_BASE
+# Establish the storefront's Spanish-language search metadata and crawl entry points.
+python3 - <<'PYSEO'
+from pathlib import Path
+import re, json
+root = Path("newmod-web")
+html_path = root / "index.html"
+html = html_path.read_text(encoding="utf-8")
+title = "CASTEY CLUB | Moda premium y streetwear"
+description = "Descubre CASTEY CLUB: prendas esenciales, camisetas y sudaderas con una identidad contemporánea inspirada en Gran Canaria. Explora la colección."
+canonical = "https://castey-club.vercel.app/"
+def set_meta(source, key, value, attr="name"):
+    pattern = rf'<meta\\s+{attr}=["\\']{re.escape(key)}["\\'][^>]*>'
+    tag = f'<meta {attr}="{key}" content="{value}">'
+    if re.search(pattern, source, flags=re.I):
+        return re.sub(pattern, lambda _: tag, source, count=1, flags=re.I)
+    return source.replace("</head>", f"  {tag}\\n</head>", 1)
+html = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", html, count=1, flags=re.I|re.S)
+if not re.search(r"<title>", html, flags=re.I):
+    html = html.replace("</head>", f"<title>{title}</title>\\n</head>", 1)
+html = re.sub(r'<html([^>]*)lang=["\\'][^"\\']*["\\']', r'<html\\1lang="es"', html, count=1, flags=re.I)
+if not re.search(r'<html[^>]*lang=', html, flags=re.I):
+    html = re.sub(r"<html([^>]*)>", r'<html\\1 lang="es">', html, count=1, flags=re.I)
+for key, value in [("description", description), ("robots", "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1")]:
+    html = set_meta(html, key, value)
+for key, value in [("og:type","website"),("og:site_name","CASTEY CLUB"),("og:title",title),("og:description",description),("og:url",canonical),("og:locale","es_ES"),("twitter:card","summary_large_image"),("twitter:title",title),("twitter:description",description)]:
+    html = set_meta(html, key, value, "property" if key.startswith("og:") else "name")
+link = f'<link rel="canonical" href="{canonical}">'
+if re.search(r'<link\\s+rel=["\\']canonical["\\'][^>]*>', html, flags=re.I):
+    html = re.sub(r'<link\\s+rel=["\\']canonical["\\'][^>]*>', link, html, count=1, flags=re.I)
+else:
+    html = html.replace("</head>", f"  {link}\\n</head>", 1)
+structured = {
+ "@context":"https://schema.org",
+ "@graph":[
+  {"@type":"Organization","@id":canonical+"#organization","name":"CASTEY CLUB","url":canonical,"description":description},
+  {"@type":"WebSite","@id":canonical+"#website","url":canonical,"name":"CASTEY CLUB","inLanguage":"es-ES","publisher":{"@id":canonical+"#organization"}}
+ ]
+}
+script = '<script type="application/ld+json">'+json.dumps(structured,ensure_ascii=False,separators=(",",":"))+'</script>'
+if 'application/ld+json' not in html:
+    html = html.replace("</head>", "  "+script+"\\n</head>", 1)
+html_path.write_text(html, encoding="utf-8")
+public = root / "public"
+public.mkdir(parents=True, exist_ok=True)
+(public / "robots.txt").write_text("User-agent: *\\nAllow: /\\nSitemap: "+canonical+"sitemap.xml\\n", encoding="utf-8")
+(public / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+canonical+'</loc></url></urlset>\\n', encoding="utf-8")
+PYSEO
