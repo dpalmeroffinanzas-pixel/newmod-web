@@ -1,0 +1,35 @@
+--- a/newmod-web/src/App.tsx
++++ b/newmod-web/src/App.tsx
+@@ -21,6 +21,7 @@
+ function Storefront() {
+   const [cart, setCart] = useState<{ product: Product; qty: number; size: string }[]>([])
+   const [cartOpen, setCartOpen] = useState(false)
++  const [pendingRemoval, setPendingRemoval] = useState<{ product: Product; size: string } | null>(null)
+   const [menuOpen, setMenuOpen] = useState(false)
+   const [filter, setFilter] = useState('Todos')
+   const [selected, setSelected] = useState<Product | null>(null)
+@@ -239,10 +240,23 @@
+         <aside className="cart-drawer">
+           <div className="drawer-head"><div><p className="eyebrow dark">TU SELECCIÓN</p><h2>TU BOLSA <span>({count})</span></h2></div><button className="icon-btn" onClick={() => setCartOpen(false)}><X/></button></div>
+           {cart.length === 0 ? <div className="empty-cart"><ShoppingBag size={34}/><h3>Tu bolsa está vacía.</h3><p>El primer capítulo está por llegar.</p><button className="add-btn" onClick={() => setCartOpen(false)}>EXPLORAR COLECCIÓN <ArrowRight size={16}/></button></div> :
+-            <><div className="cart-items">{cart.map(item => <div className="cart-item" key={item.product.id + '-' + item.size}><img src={item.product.image} alt={item.product.name}/><div className="cart-item-info"><h3>{item.product.name}</h3><p>{item.product.color} · Talla {item.size}</p><strong>{money(item.product.price)}</strong><div className="qty"><button onClick={() => changeQty(item.product.id, item.size, -1)}><Minus size={13}/></button><span>{item.qty}</span><button onClick={() => changeQty(item.product.id, item.size, 1)}><Plus size={13}/></button></div></div></div>)}</div>
++            <><div className="cart-items">{cart.map(item => <div className="cart-item" key={item.product.id + '-' + item.size}><img src={item.product.image} alt={item.product.name}/><div className="cart-item-info"><h3>{item.product.name}</h3><p>{item.product.color} · Talla {item.size}</p><strong>{money(item.product.price)}</strong><div className="cart-item-actions"><div className="qty"><button aria-label="Reducir unidades" onClick={() => changeQty(item.product.id, item.size, -1)}><Minus size={13}/></button><span>{item.qty}</span><button aria-label="Aumentar unidades" onClick={() => changeQty(item.product.id, item.size, 1)}><Plus size={13}/></button></div><button className="cart-remove-btn" onClick={() => setPendingRemoval({ product: item.product, size: item.size })}>Quitar</button></div></div></div>)}</div>
+             <div className="cart-summary"><div><span>Subtotal (demo)</span><strong>{money(subtotal)}</strong></div><p>Envío e impuestos se calcularían al finalizar la compra.</p><button className="add-btn" onClick={() => alert('Esta es una demo. No se pueden realizar pagos ni pedidos reales.')}>CONTINUAR <ArrowRight size={16}/></button><small>Checkout desactivado: tienda aún no operativa.</small></div></>}
+         </aside>
+       </div>}
++      {pendingRemoval && <div className="remove-confirm-layer" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setPendingRemoval(null) }}>
++        <section className="remove-confirm" role="dialog" aria-modal="true" aria-labelledby="remove-confirm-title">
++          <button className="remove-confirm-close" aria-label="Cerrar" onClick={() => setPendingRemoval(null)}><X size={17}/></button>
++          <p className="eyebrow dark">GESTIÓN DE BOLSA</p>
++          <h2 id="remove-confirm-title">¿Quitar este artículo?</h2>
++          <p className="remove-confirm-product">{pendingRemoval.product.name} · Talla {pendingRemoval.size}</p>
++          <p className="remove-confirm-copy">El artículo se eliminará de tu selección.</p>
++          <div className="remove-confirm-actions">
++            <button className="remove-cancel-btn" onClick={() => setPendingRemoval(null)}>Conservar</button>
++            <button className="remove-accept-btn" onClick={() => { setCart(current => current.filter(item => !(item.product.id === pendingRemoval.product.id && item.size === pendingRemoval.size))); setPendingRemoval(null) }}>Sí, quitar</button>
++          </div>
++        </section>
++      </div>}
+       <AnalyticsConsent />
+     </main>
+   )
