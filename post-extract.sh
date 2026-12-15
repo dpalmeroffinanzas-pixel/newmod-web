@@ -170,10 +170,10 @@ python3 - <<'PY'
 from pathlib import Path
 root = Path('newmod-web')
 replacements = [
-    ('CASTELIER CLUB', 'CASTEY'),
-    ('CASTELIER GOLF CLUB', 'CASTEY'),
+    ('CASTELIER CLUB', 'CASTEY CLUB'),
+    ('CASTELIER GOLF CLUB', 'CASTEY CLUB'),
     ('CASTELIER', 'CASTEY'),
-    ('Castelier Club', 'Castey'),
+    ('Castelier Club', 'Castey Club'),
     ('Castelier', 'Castey'),
     ('castelier-bandama.svg', 'castey-bandama.svg'),
 ]
