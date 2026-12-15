@@ -233,3 +233,11 @@ hr{border:0;border-top:1px solid var(--castey-line)}
 @media(hover:none){:where(article,[class*="product-card"],[class*="ProductCard"],[data-product]):active img{transform:scale(1.015)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 CASTEY_POLISH
+
+# Minimal Spanish flag accents on the homepage hero and footer.
+cat >> newmod-web/src/styles.css <<'CASTEY_SPAIN_FLAG'
+.golf-hero-caption span:last-child{display:inline-flex;align-items:center;gap:9px}
+.golf-hero-caption span:last-child::before{content:"";display:inline-block;width:19px;height:12px;flex:0 0 19px;border-radius:1px;background:linear-gradient(to bottom,#aa151b 0 25%,#f1bf00 25% 75%,#aa151b 75% 100%);box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+footer::before{content:"";display:block;width:21px;height:13px;margin:0 0 16px 0;border-radius:1px;background:linear-gradient(to bottom,#aa151b 0 25%,#f1bf00 25% 75%,#aa151b 75% 100%);opacity:.88}
+@media(max-width:640px){.golf-hero-caption span:last-child{gap:7px}.golf-hero-caption span:last-child::before{width:16px;height:10px;flex-basis:16px}footer::before{width:18px;height:12px}}
+CASTEY_SPAIN_FLAG
