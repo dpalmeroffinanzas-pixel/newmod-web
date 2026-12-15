@@ -1,0 +1,28 @@
+name: Prepare current source archive
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract frontend and list source files
+        run: |
+          tar -xzf CASTELIER_source.tar.gz
+          echo "=== FRONTEND FILES ==="
+          find . -path './.git' -prune -o -type f -print | sort | head -300
+          echo "=== CART REFERENCES ==="
+          grep -RniE 'cart-item|CartItem|removeFromCart|quantity|carrito' newmod-web/src 2>/dev/null | head -200 || true
+      - name: Package complete current code
+        run: |
+          zip -qr casteyen-club-source.zip . -x '.git/*' '*/node_modules/*' '*/.next/*'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: casteyen-club-source
+          path: casteyen-club-source.zip
+          retention-days: 7
