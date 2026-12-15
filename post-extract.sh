@@ -357,7 +357,14 @@ closing = re.search(rf"</{tagname}\s*>", s[end:], re.I)
 if not closing:
     raise SystemExit("Could not identify tagline wrapper closing tag")
 if "mobile-hide-tagline" not in tag.group(2):
-    replacement = f'<{tagname}{tag.group(2)} className="mobile-hide-tagline">'
+    attrs = tag.group(2)
+    if re.search(r'\\bclassName=["\\'][^"\\']*["\\']', attrs):
+        attrs = re.sub(r'(\\bclassName=["\\'])([^"\\']*)(["\\'])',
+                       lambda m: m.group(1) + m.group(2) + " mobile-hide-tagline" + m.group(3),
+                       attrs, count=1)
+    else:
+        attrs += ' className="mobile-hide-tagline"'
+    replacement = f'<{tagname}{attrs}>'
     s = s[:tag.start()] + replacement + s[tag.end():]
 p.write_text(s, encoding="utf-8")
 PYMOBILE
