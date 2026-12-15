@@ -316,3 +316,21 @@ for path in root.rglob("*"):
     if updated != content:
         path.write_text(updated, encoding="utf-8")
 PYCASTEYEN
+
+# CASTEYEN_CLUB_VERCEL_DOMAIN
+# Keep canonical URLs, Open Graph metadata, structured data and sitemap aligned
+# with the free Vercel hostname; no paid custom domain is being registered.
+python3 - <<'PYDOMAIN'
+from pathlib import Path
+root = Path("newmod-web")
+for path in root.rglob("*"):
+    if not path.is_file() or path.suffix.lower() not in {".html", ".xml", ".json", ".txt"}:
+        continue
+    try:
+        content = path.read_text(encoding="utf-8")
+    except (UnicodeDecodeError, OSError):
+        continue
+    updated = content.replace("https://castey-club.vercel.app", "https://casteyen-club.vercel.app")
+    if updated != content:
+        path.write_text(updated, encoding="utf-8")
+PYDOMAIN
