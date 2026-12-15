@@ -297,13 +297,9 @@ python3 - <<'PYCASTEYEN'
 from pathlib import Path
 root = Path("newmod-web")
 replacements = [
-    ("CASTEY CLUB", "CASTEYEN CLUB"),
     ("CASTEY", "CASTEYEN"),
-    ("Castey Club", "Casteyen Club"),
     ("Castey", "Casteyen"),
-    ("CASTELIER CLUB", "CASTEYEN CLUB"),
     ("CASTELIER", "CASTEYEN"),
-    ("Castelier Club", "Casteyen Club"),
     ("Castelier", "Casteyen"),
 ]
 extensions = {".html", ".htm", ".tsx", ".ts", ".jsx", ".js", ".css", ".svg", ".json", ".md", ".txt", ".xml"}
