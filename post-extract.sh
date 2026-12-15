@@ -163,3 +163,35 @@ cat >> newmod-web/src/styles.css <<'EOF'
 @media(max-width:640px){.golf-hero-bg{background-position:54% center!important}.golf-hero-center{top:34%!important}.golf-club-name{font-size:10px!important}.golf-shop-card{bottom:62px!important}}
 @media(prefers-reduced-motion:reduce){.golf-hero-bg{animation:none!important}}
 EOF
+
+
+# Rebrand every public-facing CASTELIER name to CASTEY after all source patches.
+python3 - <<'PY'
+from pathlib import Path
+root = Path('newmod-web')
+replacements = [
+    ('CASTELIER CLUB', 'CASTEY'),
+    ('CASTELIER GOLF CLUB', 'CASTEY'),
+    ('CASTELIER', 'CASTEY'),
+    ('Castelier Club', 'Castey'),
+    ('Castelier', 'Castey'),
+    ('castelier-bandama.svg', 'castey-bandama.svg'),
+]
+text_ext = {'.html','.htm','.tsx','.ts','.jsx','.js','.css','.svg','.json','.md','.txt','.xml'}
+for p in root.rglob('*'):
+    if not p.is_file() or p.suffix.lower() not in text_ext:
+        continue
+    try:
+        s = p.read_text(encoding='utf-8')
+    except (UnicodeDecodeError, OSError):
+        continue
+    original = s
+    for old, new in replacements:
+        s = s.replace(old, new)
+    if s != original:
+        p.write_text(s, encoding='utf-8')
+old_asset = root / 'public' / 'castelier-bandama.svg'
+new_asset = root / 'public' / 'castey-bandama.svg'
+if old_asset.exists():
+    old_asset.rename(new_asset)
+PY
