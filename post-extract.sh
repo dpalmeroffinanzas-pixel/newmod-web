@@ -336,7 +336,7 @@ for path in root.rglob("*"):
 PYDOMAIN
 
 # CASTEYEN_MOBILE_HIDE_TAGLINE
-# Hide only the requested two-line tagline on mobile; preserve desktop layout.
+# Hide the tagline wrapper only on mobile.
 python3 - <<'PYMOBILE'
 from pathlib import Path
 import re
@@ -345,27 +345,22 @@ s = p.read_text(encoding="utf-8")
 phrase = re.compile(r"Clásicos contemporáneos\.[\s\S]{0,180}?Diseñados para durar\.", re.I)
 m = phrase.search(s)
 if not m:
-    raise SystemExit("Requested mobile tagline not found; refusing to publish an unmodified build")
-start, end = m.span()
-# Find the nearest enclosing paragraph/div/span with the phrase inside.
-opening = list(re.finditer(r"<(p|div|span)\b([^>]*)>", s[:start], re.I))
+    raise SystemExit("Requested mobile tagline not found")
+opening = list(re.finditer(r"<(p|div|span)\b([^>]*)>", s[:m.start()], re.I))
 if not opening:
-    raise SystemExit("Could not identify tagline wrapper")
+    raise SystemExit("Tagline wrapper not found")
 tag = opening[-1]
-tagname = tag.group(1)
-closing = re.search(rf"</{tagname}\s*>", s[end:], re.I)
-if not closing:
-    raise SystemExit("Could not identify tagline wrapper closing tag")
-if "mobile-hide-tagline" not in tag.group(2):
-    attrs = tag.group(2)
-    if re.search(r'\\bclassName=["\\'][^"\\']*["\\']', attrs):
-        attrs = re.sub(r'(\\bclassName=["\\'])([^"\\']*)(["\\'])',
-                       lambda m: m.group(1) + m.group(2) + " mobile-hide-tagline" + m.group(3),
-                       attrs, count=1)
+attrs = tag.group(2)
+if "mobile-hide-tagline" not in attrs:
+    marker = 'className="'
+    pos = attrs.find(marker)
+    if pos >= 0:
+        value_start = pos + len(marker)
+        value_end = attrs.find('"', value_start)
+        attrs = attrs[:value_end] + " mobile-hide-tagline" + attrs[value_end:]
     else:
         attrs += ' className="mobile-hide-tagline"'
-    replacement = f'<{tagname}{attrs}>'
-    s = s[:tag.start()] + replacement + s[tag.end():]
+    s = s[:tag.start()] + "<" + tag.group(1) + attrs + ">" + s[tag.end():]
 p.write_text(s, encoding="utf-8")
 PYMOBILE
 cat >> newmod-web/src/styles.css <<'EOF'
