@@ -1,5 +1,5 @@
 {
-  "installCommand": "npm install && tar -xzf CASTELIER_source.tar.gz && sh post-extract.sh && patch --forward -p1 < cart-remove-app.patch && cat cart-remove.css >> newmod-web/src/styles.css && cd newmod-web && npm install",
+  "installCommand": "npm install && tar -xzf CASTELIER_source.tar.gz && sh post-extract.sh && python3 apply-cart-removal.py && cd newmod-web && npm install",
   "buildCommand": "cd newmod-web && npm run build",
   "outputDirectory": "newmod-web/dist",
   "rewrites": [
