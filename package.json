@@ -1,6 +1,7 @@
 {
   "private": true,
   "dependencies": {
-    "@neondatabase/serverless": "^1.2.2"
+    "@neondatabase/serverless": "^1.2.2",
+    "stripe": "^18.5.0"
   }
 }
