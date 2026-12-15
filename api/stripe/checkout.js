@@ -93,17 +93,26 @@ module.exports = async function handler(req, res) {
       WITH requested AS (
         SELECT * FROM unnest(${requestedIds}::uuid[], ${requestedQuantities}::int[]) AS x(variant_id, quantity)
       ),
-      candidates AS (
-        SELECT pv.id FROM product_variants pv
+      locked AS MATERIALIZED (
+        SELECT pv.id, pv.stock_quantity, pv.active, p.status AS product_status
+        FROM product_variants pv
         JOIN requested r ON r.variant_id = pv.id
         JOIN products p ON p.id = pv.product_id
-        WHERE pv.active = true AND p.status = 'active' AND pv.stock_quantity >= r.quantity
+        ORDER BY pv.id
+        FOR UPDATE OF pv
+      ),
+      candidates AS (
+        SELECT l.id FROM locked l
+        JOIN requested r ON r.variant_id = l.id
+        WHERE l.active = true AND l.product_status = 'active' AND l.stock_quantity >= r.quantity
       ),
       updated AS (
         UPDATE product_variants pv
         SET stock_quantity = pv.stock_quantity - r.quantity
         FROM requested r
         WHERE pv.id = r.variant_id
+          AND pv.stock_quantity >= r.quantity
+          AND pv.active = true
           AND (SELECT count(*) FROM candidates) = (SELECT count(*) FROM requested)
         RETURNING pv.id
       ),
