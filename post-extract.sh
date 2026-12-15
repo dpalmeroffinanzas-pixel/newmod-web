@@ -334,3 +334,33 @@ for path in root.rglob("*"):
     if updated != content:
         path.write_text(updated, encoding="utf-8")
 PYDOMAIN
+
+# CASTEYEN_MOBILE_HIDE_TAGLINE
+# Hide only the requested two-line tagline on mobile; preserve desktop layout.
+python3 - <<'PYMOBILE'
+from pathlib import Path
+import re
+p = Path("newmod-web/src/App.tsx")
+s = p.read_text(encoding="utf-8")
+phrase = re.compile(r"Clásicos contemporáneos\.[\s\S]{0,180}?Diseñados para durar\.", re.I)
+m = phrase.search(s)
+if not m:
+    raise SystemExit("Requested mobile tagline not found; refusing to publish an unmodified build")
+start, end = m.span()
+# Find the nearest enclosing paragraph/div/span with the phrase inside.
+opening = list(re.finditer(r"<(p|div|span)\b([^>]*)>", s[:start], re.I))
+if not opening:
+    raise SystemExit("Could not identify tagline wrapper")
+tag = opening[-1]
+tagname = tag.group(1)
+closing = re.search(rf"</{tagname}\s*>", s[end:], re.I)
+if not closing:
+    raise SystemExit("Could not identify tagline wrapper closing tag")
+if "mobile-hide-tagline" not in tag.group(2):
+    replacement = f'<{tagname}{tag.group(2)} className="mobile-hide-tagline">'
+    s = s[:tag.start()] + replacement + s[tag.end():]
+p.write_text(s, encoding="utf-8")
+PYMOBILE
+cat >> newmod-web/src/styles.css <<'EOF'
+@media(max-width:640px){.mobile-hide-tagline{display:none!important}}
+EOF
